@@ -15,4 +15,10 @@ curl -s -o /dev/null -w "%{http_code}\n" -X GET  https://<deployment>/does-not-e
 curl -s -o /dev/null -w "%{http_code}\n" -X POST https://<deployment>/does-not-exist
 ```
 
-Results are recorded below once deployed.
+## Results
+
+| Where | GET /does-not-exist | POST /does-not-exist |
+|---|---|---|
+| Local, `next build` then `next start`, Next.js 16.5.3 (29 Dec 2026) | 404, custom not-found page | 404, custom not-found page |
+| Vercel deployment | not yet deployed | not yet deployed |
+
