@@ -49,3 +49,21 @@ and `HEAD` and `200` to every other method. The same build served by
 `next start` answers `404` to all of them.
 
 Expected: `404` for every method, as `next start` gives.
+
+## A workaround that holds
+
+Commit `3d1e527` adds one file, `app/guarded/[...unknown]/page.tsx`, a
+catch-all page whose only job is to call `notFound()`. An unmatched address
+under `/guarded` is then served by that route and not by the built-in
+`/_not-found` one. Same deployment, 30 Dec 2026, 05:43 UTC:
+
+| Address | `x-matched-path` | GET | HEAD | POST | PUT | PATCH | DELETE |
+|---|---|---|---|---|---|---|---|
+| `/nope` | `/_not-found` | 404 | 404 | **200** | **200** | **200** | **200** |
+| `/guarded/nope` | `/guarded/[...unknown]` | 404 | 404 | 404 | 404 | 404 | 404 |
+| `/guarded/a/b/c` | `/guarded/[...unknown]` | 404 | 404 | 404 | 404 | 404 | 404 |
+
+Both show the same custom not-found page. So the wrong status belongs to the
+built-in `/_not-found` route when it is rendered per request on Vercel; a
+`notFound()` thrown from an ordinary route is answered correctly for every
+method.
