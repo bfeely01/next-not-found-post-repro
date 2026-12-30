@@ -17,8 +17,34 @@ curl -s -o /dev/null -w "%{http_code}\n" -X POST https://<deployment>/does-not-e
 
 ## Results
 
-| Where | GET /does-not-exist | POST /does-not-exist |
-|---|---|---|
-| Local, `next build` then `next start`, Next.js 16.5.3 (29 Dec 2026) | 404, custom not-found page | 404, custom not-found page |
-| Vercel deployment | not yet deployed | not yet deployed |
+Both steps on Next.js 16.5.3, Vercel project `next-not-found-post-repro`
+(https://next-not-found-post-repro.vercel.app), 30 Dec 2026 UTC.
 
+| Step | Where | GET | HEAD | POST | PUT | PATCH | DELETE |
+|---|---|---|---|---|---|---|---|
+| 0. Static not-found page (commit `86b4650`) | Local, `next build` then `next start` | 404 | | 404 | | | |
+| 0. Static not-found page (commit `86b4650`) | Vercel, 05:12 UTC | 404 | 404 | 404 | 404 | 404 | 404 |
+| 1. Root layout reads a request header (commit `b8d8cd6`) | Local, `next build` then `next start` | 404 | | 404 | | | |
+| 1. Root layout reads a request header (commit `b8d8cd6`) | Vercel, 05:16 UTC | 404 | 404 | **200** | **200** | **200** | **200** |
+
+All requests are to `/does-not-exist`. Every response body is the custom
+not-found page.
+
+Response headers on Vercel:
+
+| Step | `x-matched-path` | `x-vercel-cache` | `cache-control` |
+|---|---|---|---|
+| 0 | `/404` | `HIT` | (static) |
+| 1 | `/_not-found` | `MISS` | `private, no-cache, no-store, max-age=0, must-revalidate` |
+
+## What triggers it
+
+One change separates step 0 from step 1: the root layout calls `headers()`.
+That makes every page, including the not-found page, render per request
+(`ƒ /_not-found` in the build output) instead of being built once.
+
+With the not-found page rendered per request, Vercel answers `404` to `GET`
+and `HEAD` and `200` to every other method. The same build served by
+`next start` answers `404` to all of them.
+
+Expected: `404` for every method, as `next start` gives.
