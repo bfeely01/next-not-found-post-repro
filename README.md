@@ -63,6 +63,10 @@ under `/guarded` is then served by that route and not by the built-in
 | `/guarded/nope` | `/guarded/[...unknown]` | 404 | 404 | 404 | 404 | 404 | 404 |
 | `/guarded/a/b/c` | `/guarded/[...unknown]` | 404 | 404 | 404 | 404 | 404 | 404 |
 
+Checked again on `next@16.6.0-canary.40` (commit `5cd070f`, 30 Dec 2026,
+06:00 UTC): the same results in both rows. `main` now tracks canary; the
+tables above were made on 16.5.3.
+
 Both show the same custom not-found page. So the wrong status belongs to the
 built-in `/_not-found` route when it is rendered per request on Vercel; a
 `notFound()` thrown from an ordinary route is answered correctly for every
