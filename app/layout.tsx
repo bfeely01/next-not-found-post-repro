@@ -5,7 +5,7 @@ import { headers } from 'next/headers';
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const agent = (await headers()).get('user-agent') ?? '';
   return (
-    <html lang="en" data-step="1" data-agent-length={agent.length}>
+    <html lang="en" data-step="1" data-next="16.6.0-canary.40" data-agent-length={agent.length}>
       <body>{children}</body>
     </html>
   );
