@@ -6,7 +6,8 @@ returns `404`.
 
 The app is the smallest possible App Router project: a root layout, a home
 page and a custom `app/not-found.tsx`. No middleware, no route handlers, no
-configuration.
+configuration. The root layout reads one request header (step 1 below); without
+that line the fault does not appear.
 
 ## Steps
 
